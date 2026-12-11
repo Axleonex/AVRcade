@@ -45,6 +45,8 @@ Choose **VR + mods** to play in VR with extra mods, **Mods, no VR** for modded m
 | YAPYAP | Prepare its VR package separately and start SteamVR, including when using Virtual Desktop. [YAPYAP package](mods/yapyap-vr/README.md) |
 | GTA: San Andreas | Choose **Locate installed game** and select your classic PC installation. AVRcade checks the executable before installing the VR bridge. |
 
+**Want to add a game?** [Suggest a game](https://github.com/Axleonex/AVRcade/issues/new?title=Game%20suggestion%3A%20) with its Steam page and a VR mod link if one exists. If you’ve made a profile, [Submit a game profile](docs/onboarding/ADD-A-GAME.md) by following the guide and opening a pull request with your validation and headset test results.
+
 ## Help
 
 - If a game is missing, confirm Steam sees the installation and refresh the library. If launch is blocked, open **Troubleshooting → Run diagnostics** on that game's page.
