@@ -5,7 +5,7 @@ using VrClient.Core.Modpack;
 namespace VrClient.Core.Redengine;
 
 public sealed record CyberpunkUpstreamRelease(string Url, string Sha256,
-    IReadOnlyList<CyberpunkBackendFile> LegacyFiles);
+    IReadOnlyList<CyberpunkBackendFile> LegacyFiles, bool SelfContained = false);
 
 /// Downloads the author's release without redistributing it in AVRcade. Package
 /// contents are staged before any older files are retired from the game folder.
@@ -71,9 +71,10 @@ public static class CyberpunkUpstreamInstaller
             if (!entries.TryGetValue(file.Path.Replace('\\', '/'), out var entry))
                 throw new InvalidDataException($"Author's release is missing {file.Path}");
             using var source = entry.Open();
-            using var content = new MemoryStream();
-            source.CopyTo(content);
-            var data = content.ToArray();
+            ct.ThrowIfCancellationRequested();
+            // The largest 0.3.3 asset is over 260 MiB. Avoid a second expandable buffer.
+            var data = new byte[checked((int)entry.Length)];
+            source.ReadExactly(data);
             if (!Hashing.Sha256OfBytes(data).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new HashMismatchException($"CyberpunkVR Port file hash mismatch: {file.Path}");
             staged.Add(file.Path, data);
@@ -92,7 +93,7 @@ public static class CyberpunkUpstreamInstaller
         foreach (var group in candidates)
         {
             var current = CyberpunkUpstreamSession.Resolve(gameRoot, group.Key);
-            if (File.Exists(current) && !IsCameraSelection(group.Key, current) && !group.Any(f =>
+            if (File.Exists(current) && (release.SelfContained || !IsCameraSelection(group.Key, current)) && !group.Any(f =>
                     Hashing.Sha256OfFile(current).Equals(f.Sha256, StringComparison.OrdinalIgnoreCase)))
                 throw new IOException($"The existing {group.Key} differs from the known AVRcade/upstream package. Preserve it in Vortex and disable that VR package before updating through AVRcade.");
         }
@@ -133,7 +134,7 @@ public static class CyberpunkUpstreamInstaller
                 retired.Add(group.Key);
                 previous.Add(group.Key);
             }
-            if (previousState is null && File.Exists(settings))
+            if (!release.SelfContained && previousState is null && File.Exists(settings))
             {
                 // Old diagnostic flags (notably xr_mono_submit=1) must not
                 // override the new renderer's defaults. Keep personal offsets
@@ -154,10 +155,12 @@ public static class CyberpunkUpstreamInstaller
                 migratedSettings = true;
                 File.WriteAllLines(settings, preferences.Append("first_launch=1"));
             }
+            // Leave old optional files in storage for recovery, never activate them with the standalone port.
+            var requirements = release.SelfContained ? null : previousState?.RequirementFiles;
             AtomicFile.WriteAllText(CyberpunkUpstreamSession.StatePath(gameRoot), JsonSerializer.Serialize(
                 new CyberpunkUpstreamSession.InstallState(package.Version,
-                    staged.Keys.Concat(previousState?.RequirementFiles ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-                    previous, previousState?.RequirementFiles)));
+                    staged.Keys.Concat(requirements ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                    previous, requirements, release.SelfContained)));
         }
         catch
         {
@@ -176,8 +179,10 @@ public static class CyberpunkUpstreamInstaller
     {
         if (!File.Exists(current)) return false;
         if (Path.GetExtension(relative).ToLowerInvariant() is ".ini" or ".cfg") return true;
-        if (relative.Replace('\\', '/').Equals("red4ext/plugins/CyberpunkVR_Stereo/UserSettings.json",
-                StringComparison.OrdinalIgnoreCase))
+        var path = relative.Replace('\\', '/');
+        if (path.Equals("red4ext/plugins/CyberpunkVR_Stereo/UserSettings.json", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("cyberpunkvrport/config/UserSettings.json", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("cyberpunkvrport/config/UserSettings_LowVram.json", StringComparison.OrdinalIgnoreCase))
         {
             try
             {
@@ -191,9 +196,9 @@ public static class CyberpunkUpstreamInstaller
 
     private static bool IsCameraSelection(string relative, string current)
     {
-        if (!relative.Replace('\\', '/').Equals(
-                "bin/x64/plugins/cyber_engine_tweaks/mods/CyberpunkVRPort_Stereo/vrcam.json",
-                StringComparison.OrdinalIgnoreCase)) return false;
+        var path = relative.Replace('\\', '/');
+        if (!path.Equals("bin/x64/plugins/cyber_engine_tweaks/mods/CyberpunkVRPort_Stereo/vrcam.json", StringComparison.OrdinalIgnoreCase) &&
+            !path.Equals("cyberpunkvrport/lua/CyberpunkVRPort_Stereo/vrcam.json", StringComparison.OrdinalIgnoreCase)) return false;
         // The upstream launcher rewrites this selection during normal use.
         // Preserve the old choice in the migration backup, not in the new catalogue.
         try

@@ -30,10 +30,10 @@
   "install_dir_convention": "%LOCALAPPDATA%/vrclient/tools/uevr/<pinned_tag>",
   "nightly_channel": {
     "why": "stable 1.05 ceiling is UE 5.4; games on newer engines (e.g. MECCHA CHAMELEON = UE 5.6) require a nightly",
-    "pinned_tag": "nightly-01135-1b1693e820413a8afb1fdfd8f9da43a19870042e",
-    "published": "2026-06-17",
-    "download_url": "https://github.com/praydog/UEVR-nightly/releases/download/nightly-01135-1b1693e820413a8afb1fdfd8f9da43a19870042e/uevr.zip",
-    "sha256": "09987afa1b43e83e09b3b43a39e7471278a9834ab0c39fdec79041bb0779a42d",
-    "support_note": "UE 5.6 support is PLAUSIBLE (June-2026 nightly vs June-2026 engine) but UNVERIFIED until the first inject test - do not claim it works before the headset QA"
+    "pinned_tag": "nightly-01143-4ee5c6b6162dee2291fc75f9dfc57667f6d45a2d",
+    "published": "2026-08-30",
+    "download_url": "https://github.com/praydog/UEVR-nightly/releases/download/nightly-01143-4ee5c6b6162dee2291fc75f9dfc57667f6d45a2d/uevr.zip",
+    "sha256": "4cd6932d1d01168178aef70499d40b101ea6f19868cf76099d8e0087ef8dc6d8",
+    "support_note": "Archive and revision verified. Test both game profiles in a headset before claiming compatibility."
   }
 }

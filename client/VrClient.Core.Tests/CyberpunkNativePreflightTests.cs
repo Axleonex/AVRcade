@@ -177,8 +177,16 @@ public sealed class CyberpunkNativePreflightTests
     {
         var source = TestRepoRoot.Find();
         using var profile = JsonDocument.Parse(File.ReadAllText(Path.Combine(source, "config", "redengine", "native", "cyberpunk-2077.json")));
-        var compatibility = VrClient.Core.Config.GameVersionCompatibility.Read(profile.RootElement, "2.5")!;
+        var compatibility = VrClient.Core.Config.GameVersionCompatibility.Read(profile.RootElement, "2.51")!;
+        Assert.False(VrClient.Core.Config.GameVersionCompatibility.Read(profile.RootElement, "2.5")!.Supported);
         var package = CyberpunkBackendInstaller.LoadPackage(Path.Combine(source, "config", "redengine", "native", "cyberpunk-2077-backend.json"));
+        Assert.Equal("0.3.3", package.Version);
+        Assert.True(package.UpstreamRelease!.SelfContained);
+        Assert.Empty(package.Frameworks);
+        Assert.Equal(1278, package.Files.Count);
+        Assert.Equal(package.Files.Count, package.Files.Select(f => f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        foreach (var dependency in profile.RootElement.GetProperty("dependencies").EnumerateArray())
+            Assert.Contains(package.Files, file => file.Path == dependency.GetProperty("path").GetString());
         Assert.Equal(package.Version, compatibility.PackageVersion);
         Assert.True(compatibility.Supported);
         Assert.Contains("/" + package.Version + "/", compatibility.SourceUrl);

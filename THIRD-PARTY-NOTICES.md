@@ -16,7 +16,7 @@ AVRcade uses the components below. Each remains under its own license. The full 
 | OpenXR loader (Khronos), with jsoncpp | Loaded by the native VR bridges | Apache-2.0; jsoncpp MIT / public domain |
 | MinHook | Function hooking in the native VR bridges | BSD-2-Clause |
 | Microsoft Visual C++ runtime | Runs the native helpers | Microsoft redistributable terms |
-| RED4ext.SDK, Dear ImGui, im3d | Compiled into the Cyberpunk 2077 VR backend | MIT |
+| RED4ext.SDK, Dear ImGui, im3d | Used by the historical Cyberpunk 2077 backend | MIT |
 
 ## Downloaded on your PC when you press a setup button
 
@@ -29,11 +29,7 @@ AVRcade does not redistribute these. It downloads the pinned version from the au
 | PeakVR | Andrey04o | VR for PEAK |
 | Big Walk VR | CircuitLord | VR for Big Walk |
 | FixPluginTypesSerialization and other listed dependencies | Their authors | Required by the mods above |
-| RED4ext | WopsS | Plugin loader for the Cyberpunk 2077 VR backend |
-| Cyber Engine Tweaks | maximegmd and contributors | Scripting for the Cyberpunk 2077 VR backend |
-| Codeware, ArchiveXL, TweakXL | psiberx | Frameworks the Cyberpunk 2077 VR backend needs |
-| redscript | jac3km4 | Script compiler the Cyberpunk 2077 VR backend needs |
-| CyberpunkVR Port 0.1.7 | dariulone | Cyberpunk 2077 VR conversion, downloaded directly from the official release |
+| CyberpunkVR Port 0.3.3 | dariulone | Standalone Cyberpunk 2077 VR conversion, downloaded directly from the official release |
 | UEVR | praydog | VR injection for Unreal Engine games |
 | UEVR profile for RV There Yet? | d_rey86 | Game-specific VR settings |
 | .NET Desktop Runtime | Microsoft | Runs the UEVR injector |
@@ -52,11 +48,12 @@ The controller diagrams in `client/VrClient.App/Assets/Controllers/` are origina
 
 ## CyberpunkVR Port attribution
 
-CyberpunkVR Port 0.1.7 is created by **dariulone**. The VR renderer, avatar, motion controls and game-specific conversion belong to that upstream project. AVRcade provides package verification and launch management.
+CyberpunkVR Port 0.3.3 is created by **dariulone**. The VR renderer, avatar, motion controls and game-specific conversion belong to that upstream project. AVRcade provides package verification and launch management.
 
 - Original mod: https://www.nexusmods.com/cyberpunk2077/mods/30093
-- Official release: https://github.com/dariulone/cyberpunk-vr-port/releases/tag/0.1.7
-- Source at a0c23fe110530bb74a73b3adf1ffa7d83050c43d; MIT copyright notice retained in `licenses/cyberpunk-vr-port-LICENSE.txt`.
-- More Occluders by sosuine is a separate required download: https://www.nexusmods.com/cyberpunk2077/mods/33136. Select Scripted v0.3.
+- [Official release 0.3.3](https://github.com/dariulone/cyberpunk-vr-port/releases/tag/0.3.3)
+- [Upstream source](https://github.com/dariulone/cyberpunk-vr-port/tree/0.3.3) and [MIT copyright notice](licenses/cyberpunk-vr-port-LICENSE.txt).
 
-The official archive is downloaded on the user's PC and is not redistributed as an AVRcade-authored conversion. Historical AVRcade 0.1.2 patches remain reference material and are not applied to 0.1.7.
+Earlier releases used RED4ext by WopsS, Cyber Engine Tweaks by maximegmd and contributors, Codeware, ArchiveXL and TweakXL by psiberx, redscript by jac3km4 and [More Occluders](https://www.nexusmods.com/cyberpunk2077/mods/33136) by sosuine. AVRcade no longer requests these separate downloads for 0.3.3.
+
+AVRcade downloads the official archive on the user's PC. Historical AVRcade 0.1.2 patches remain reference material and are not applied to 0.3.3.

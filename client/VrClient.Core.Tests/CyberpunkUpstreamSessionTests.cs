@@ -120,6 +120,61 @@ public sealed class CyberpunkUpstreamSessionTests : TempTree
         File.WriteAllText(At(path), contents);
     }
 
+    private sealed class LocalReleaseArchiveAttribute : FactAttribute
+    {
+        public LocalReleaseArchiveAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AVRCADE_TEST_CYBERPUNK_ZIP")))
+                Skip = "Set AVRCADE_TEST_CYBERPUNK_ZIP to the official release ZIP for the offline package test.";
+        }
+    }
+
+    [LocalReleaseArchive]
+    public async Task OfficialArchiveValidatesAndReturnsToMonitorMode()
+    {
+        var archive = Environment.GetEnvironmentVariable("AVRCADE_TEST_CYBERPUNK_ZIP")!;
+        var path = Path.Combine(TestRepoRoot.Find(), "config", "redengine", "native");
+        Directory.CreateDirectory(Game);
+        Put("bin/x64/Cyberpunk2077.exe", "fixture");
+        var backend = new CyberpunkBackendInstaller(Path.Combine(path, "cyberpunk-2077-backend.json"),
+            Root, Path.Combine(Root, "state"), () => false);
+        var result = await backend.InstallAsync(Game, new Download(await File.ReadAllBytesAsync(archive)));
+        Assert.True(result.Ok, result.Message);
+        Assert.True(CyberpunkNexusRequirements.Satisfied(Game));
+        Assert.Empty(CyberpunkUpstreamInstaller.FindDamagedFiles(Game, backend.Package));
+        var profile = Path.Combine(path, "cyberpunk-2077.json");
+        Assert.True(new CyberpunkNativePreflight(_ => "2.51").Evaluate(profile, Game, null).Ready);
+        Assert.False(new CyberpunkNativePreflight(_ => "2.5").Evaluate(profile, Game, null).Ready);
+        using (new CyberpunkUpstreamSession(Game, vr: true))
+            Assert.All(backend.Package.Files, file => Assert.True(File.Exists(At(file.Path)), file.Path));
+        Assert.All(backend.Package.Files, file => Assert.False(File.Exists(At(file.Path)), file.Path));
+        Assert.Empty(CyberpunkUpstreamInstaller.FindDamagedFiles(Game, backend.Package));
+        Assert.Equal("fixture", File.ReadAllText(At("bin/x64/Cyberpunk2077.exe")));
+    }
+
+    [Fact]
+    public async Task StandaloneUpgradeKeepsLegacyScriptsParkedAndDoesNotAskForNexus()
+    {
+        var f = Fixture();
+        const string legacy = "r6/scripts/MoreOccluders.reds";
+        var parked = CyberpunkUpstreamSession.PayloadPath(Game, legacy);
+        Directory.CreateDirectory(Path.GetDirectoryName(parked)!);
+        File.WriteAllText(parked, "old script");
+        var previous = new CyberpunkUpstreamSession.InstallState("0.1.9", [legacy], [], [legacy]);
+        File.WriteAllText(CyberpunkUpstreamSession.StatePath(Game), System.Text.Json.JsonSerializer.Serialize(previous));
+        var package = f.Package with { Version = "0.3.3", UpstreamRelease = f.Package.UpstreamRelease! with { SelfContained = true } };
+        await CyberpunkUpstreamInstaller.InstallAsync(Game, package, f.Download, default);
+        Assert.True(CyberpunkNexusRequirements.Satisfied(Game));
+        Assert.Null(CyberpunkUpstreamSession.ReadState(Game)!.RequirementFiles);
+        using (new CyberpunkUpstreamSession(Game, vr: true))
+        {
+            Assert.True(File.Exists(At(Stereo)));
+            Assert.False(File.Exists(At(legacy)));
+        }
+        Assert.False(File.Exists(At(Stereo)));
+        Assert.Equal("old script", File.ReadAllText(parked));
+    }
+
     [Fact]
     public async Task MigrationParksBothOldPluginsAndVrSessionReturnsToFlat()
     {

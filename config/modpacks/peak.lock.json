@@ -2,7 +2,7 @@
   "schema": "modpack-lock/1",
   "game_slug": "peak",
   "community": "peak",
-  "resolved_at_utc": "2026-09-23T16:55:59Z",
+  "resolved_at_utc": "2026-12-28T17:03:58Z",
   "packages": [
     {
       "namespace": "BepInEx",
@@ -55,10 +55,10 @@
     {
       "namespace": "Andrey04o",
       "name": "PeakVR",
-      "version": "1.5.0",
-      "download_url": "https://thunderstore.io/package/download/Andrey04o/PeakVR/1.5.0/",
-      "sha256": "20534b87fceafb115086ec1a9f3750599b2505d2b84faaa3d0689de1677f84e2",
-      "size_bytes": 4461563
+      "version": "2.1.0",
+      "download_url": "https://thunderstore.io/package/download/Andrey04o/PeakVR/2.1.0/",
+      "sha256": "d8b5b7cc91212ea07c9e5f281573791dd15d1b7403ef87d13c5b1ceb22ab10d1",
+      "size_bytes": 5350195
     }
   ]
 }

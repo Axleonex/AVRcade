@@ -207,9 +207,9 @@ public sealed partial class GameItemViewModel : ObservableObject, IDisposable
     private bool _cyberpunkSetupBusy;
     public bool CyberpunkSetupBusy => _cyberpunkSetupBusy;
     public bool CyberpunkBackendInstalled => IsCyberpunk && View.ModInstalled;
-    public bool CyberpunkRequirementsInstalled => IsCyberpunk && View.InstallDir is { } root && CyberpunkNexusRequirements.Installed(root);
+    public bool CyberpunkRequirementsInstalled => IsCyberpunk && View.InstallDir is { } root && CyberpunkNexusRequirements.Satisfied(root);
     public bool CyberpunkSetupComplete => CyberpunkBackendInstalled && CyberpunkRequirementsInstalled;
-    public bool CyberpunkCanInstall => IsCyberpunk && IsInstalled && !CyberpunkBackendInstalled && !_cyberpunkSetupBusy;
+    public bool CyberpunkCanInstall => IsCyberpunk && IsInstalled && View.Readiness != GameReadiness.Blocked && !CyberpunkBackendInstalled && !_cyberpunkSetupBusy;
     public bool CyberpunkCanAuthorize => CyberpunkBackendInstalled && !CyberpunkRequirementsInstalled && !_cyberpunkSetupBusy;
     public IBrush CyberpunkSetupBrush => LauncherThemeService.Brush(CyberpunkSetupComplete && View.Readiness is not GameReadiness.Blocked ? "GoodBrush" : "WarningBrush");
     public string CyberpunkSetupTitle => _cyberpunkSetupBusy ? "VR setup in progress"
@@ -218,12 +218,12 @@ public sealed partial class GameItemViewModel : ObservableObject, IDisposable
     public string CyberpunkSetupStatus => View.Readiness is GameReadiness.Blocked && !_cyberpunkSetupBusy
         ? View.ReadinessDetail : _cyberpunkSetupMessage ??
         (View.Readiness is GameReadiness.Blocked ? View.ReadinessDetail
-        : CyberpunkSetupComplete ? "VR port and More Occluders are installed. Choose a VR mode below; headset validation remains pending."
+        : CyberpunkSetupComplete ? "VR port installed. Start OpenXR and choose a VR mode below. Headset validation is pending."
         : !IsInstalled ? "Install or locate Cyberpunk 2077 first."
         : CyberpunkBackendInstalled ? "VR port installed. More Occluders is not installed yet. Authorize its Nexus download to finish setup."
-        : "Install the VR port and its required packages to continue.");
+        : "Run Cyberpunk 2077 2.51 once in monitor mode, exit, then install the VR port.");
     public string CyberpunkBackendStatus => CyberpunkBackendInstalled ? "VR port: installed" : "VR port: not installed";
-    public string CyberpunkDependencyStatus => CyberpunkRequirementsInstalled ? "More Occluders: installed" : "More Occluders: not installed";
+    public string CyberpunkDependencyStatus => CyberpunkCanAuthorize ? "Legacy package needs Nexus authorization" : "OpenXR required for VR";
     public void SetCyberpunkSetupProgress(string message, bool busy)
     {
         _cyberpunkSetupMessage = message;
@@ -233,15 +233,12 @@ public sealed partial class GameItemViewModel : ObservableObject, IDisposable
             OnPropertyChanged(property);
         NotifySetupChanged();
     }
-    public string CyberpunkBackendNoteText => View.ModInstalled
-        ? "CyberpunkVR Port by dariulone is installed. AVRcade checks and repairs its managed runtime files before VR launch and parks them for monitor play. Version 0.1.9 supports game 2.5; headset acceptance remains pending."
-        : "Install VR backend downloads CyberpunkVR Port 0.1.9 directly from dariulone's official release and verifies its hashes. AVRcade also installs the required More Occluders Scripted v0.3 package after Nexus download authorization. This release supports Cyberpunk 2077 2.5.";
-    public string CyberpunkBackendCareText => View.ModInstalled
-        ? "AVRcade keeps the earlier VR package as a rollback backup. Keep CyberpunkVR Port disabled in Vortex when using AVRcade's managed copy; Vortex can still deploy your other mods."
-        : "Frameworks you already have are never overwritten. Cyber Engine Tweaks asks you to pick an overlay key the first time the game starts, so do one monitor launch first.";
-    public string CyberpunkRequirementsText => View.InstallDir is { } gameRoot && CyberpunkNexusRequirements.Installed(gameRoot)
-        ? "More Occluders Scripted v0.3 by sosuine is installed for Cyberpunk VR."
-        : "More Occluders Scripted v0.3 needs Nexus download authorization. AVRcade installs it automatically once downloaded.";
+    public string CyberpunkBackendNoteText =>
+        "CyberpunkVR Port 0.3.3 by dariulone requires Cyberpunk 2077 PC 2.51. AVRcade downloads the official release and verifies the archive and runtime files.";
+    public string CyberpunkBackendCareText =>
+        "Back up saves and graphics settings. Start the base game once, reach the main menu and quit. Disable other VR deployments before installing.";
+    public string CyberpunkRequirementsText =>
+        "Start OpenXR, then choose your headset and resolution in the port launcher. This version needs no additional framework or Nexus downloads.";
     public bool HasConversionCredit => ControllerReference?.ConversionCredit is not null;
     public string ConversionCreditText => ControllerReference?.ConversionCredit is { } credit
         ? $"{credit.Project} by {credit.Creator}"

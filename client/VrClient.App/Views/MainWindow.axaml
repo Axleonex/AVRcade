@@ -435,8 +435,8 @@
                       </StackPanel>
                     </Border>
 
-                    <Expander Header="Manual installation if download detection fails"
-                              IsVisible="{Binding IsCyberpunk}" IsExpanded="False"
+                    <Expander Header="Manual installation for legacy VR requirements"
+                              IsVisible="{Binding CyberpunkCanAuthorize}" IsExpanded="False"
                               HorizontalAlignment="Stretch">
                       <StackPanel Spacing="10" Margin="0,10,0,0">
                         <TextBlock Text="The VR port downloads directly. Automatic ZIP detection is only for More Occluders Scripted v0.3. While setup is running, AVRcade checks your configured Downloads folder and Vortex's default Cyberpunk download folder once per second for up to 10 minutes. It does not search other folders or scan the whole PC."

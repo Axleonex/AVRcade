@@ -89,7 +89,8 @@ public sealed class CyberpunkBackendInstaller
                 ? new CyberpunkUpstreamRelease(release.GetProperty("download_url").GetString()!,
                     release.GetProperty("archive_sha256").GetString()!,
                     release.GetProperty("legacy_files").EnumerateArray().Select(f =>
-                        new CyberpunkBackendFile(f.GetProperty("path").GetString()!, f.GetProperty("sha256").GetString()!)).ToArray())
+                        new CyberpunkBackendFile(f.GetProperty("path").GetString()!, f.GetProperty("sha256").GetString()!)).ToArray(),
+                    release.TryGetProperty("self_contained", out var standalone) && standalone.GetBoolean())
                 : null);
     }
 
@@ -328,13 +329,13 @@ public sealed class CyberpunkBackendInstaller
             foreach (var (framework, bytes) in archives)
                 InstallFrameworkUpdate(framework, bytes, gameRoot, installed);
             installed.AddRange(await CyberpunkUpstreamInstaller.InstallAsync(gameRoot, Package, downloader, ct));
-            CyberpunkOccludersCompatibility.Apply(gameRoot);
+            if (Package.UpstreamRelease?.SelfContained != true) CyberpunkOccludersCompatibility.Apply(gameRoot);
             // The old package is preserved by the upstream migration, not by
             // canonical-path records that would delete it during uninstall.
             var frameworkRecord = previous is null ? null : previous with
                 { Files = previous.Files.Where(f => f.Framework is not null).ToArray() };
             WriteRecord(gameRoot, MergeWithPrevious(frameworkRecord, gameRoot, installed));
-            return new(true, $"CyberpunkVR Port {Package.Version} by dariulone downloaded, verified and installed. AVRcade activates it only for VR sessions. More Occluders uses the separate authorized Nexus import; its known 2.5 compatibility patch is applied automatically. New release headset validation is pending.");
+            return new(true, $"CyberpunkVR Port {Package.Version} by dariulone downloaded, verified and installed. AVRcade activates it only for VR sessions. Headset validation is pending.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
             or HashMismatchException or HttpRequestException or OperationCanceledException)

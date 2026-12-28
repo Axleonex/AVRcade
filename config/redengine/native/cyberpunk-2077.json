@@ -1,20 +1,20 @@
 {
   "schema": "redengine-native/1",
-  "profile_id": "cyberpunk-2077-redengine4-native-steam-26161058",
+  "profile_id": "cyberpunk-2077-redengine4-native-steam-27201887",
   "game": {
     "slug": "cyberpunk-2077",
     "display_name": "Cyberpunk 2077",
     "steam_app_id": "1091500",
-    "steam_buildid_observed": "26161058",
+    "steam_buildid_observed": "27201887",
     "launcher_executable": "REDprelauncher.exe",
     "shipping_binary": "bin\\x64\\Cyberpunk2077.exe",
-    "executable_sha256_observed": "d36e74c47592e9c656ae250078cb40b2be63c782af5bfbeff2280d43e653fab4",
-    "adapter_build_id": "steam-1091500-build-26161058"
+    "executable_sha256_observed": "d9e567071cf23b4d7ba2cc6c2e9c2333da43292aba3a5a5405c4752b90d299b2",
+    "adapter_build_id": "steam-1091500-build-27201887"
   },
   "engine": {
     "family": "redengine",
     "major": 4,
-    "integration": "red4ext"
+    "integration": "cyberpunkvrport"
   },
   "renderer": {
     "expected_api": "d3d12",
@@ -22,89 +22,41 @@
     "observation_state": "game_verified"
   },
   "loading": {
-    "mode": "red4ext_plugin",
-    "proxy_dll_forbidden": true,
+    "mode": "upstream_loader",
+    "proxy_dll_forbidden": false,
     "activation_mode": "managed_session",
-    "state": "planned"
+    "state": "experimental"
   },
   "dependencies": [
     {
-      "path": "red4ext\\red4ext.dll",
-      "reason": "RED4ext is the supported native plugin loading seam"
+      "path": "bin\\x64\\nvngx_dlssnr.dll",
+      "reason": "Required by CyberpunkVR Port 0.3.3"
     },
     {
-      "path": "red4ext\\plugins\\CyberpunkVR_Stereo\\CyberpunkVR_Stereo.dll",
-      "reason": "VRClient's managed Cyberpunk backend uses the MIT engine-aware final-frame and OpenXR stereo plugin"
+      "path": "bin\\x64\\openvr_api.dll",
+      "reason": "Required by CyberpunkVR Port 0.3.3"
     },
     {
-      "path": "red4ext\\plugins\\CyberpunkVR_Stereo\\CyberpunkVR_SightPs.dxil",
-      "reason": "The engine-aware backend loads its pixel shader by this exact name"
+      "path": "bin\\x64\\XINPUT9_1_0.dll",
+      "reason": "Required by CyberpunkVR Port 0.3.3"
     },
     {
-      "path": "red4ext\\plugins\\CyberpunkVR_Stereo\\CyberpunkVR_SightVs.dxil",
-      "reason": "The engine-aware backend loads its vertex shader by this exact name"
+      "path": "cyberpunkvrport\\archive\\cyberpunkvrport.archive",
+      "reason": "Required by CyberpunkVR Port 0.3.3"
     },
     {
-      "path": "bin\\x64\\plugins\\cyber_engine_tweaks.asi",
-      "reason": "The isolated VRCAM proof uses CET only to enable one authored camera component"
-    },
-    {
-      "path": "red4ext\\plugins\\Codeware\\Codeware.dll",
-      "reason": "Codeware exposes live REDengine entity components to the CET VRCAM selector"
-    },
-    {
-      "path": "red4ext\\plugins\\ArchiveXL\\ArchiveXL.dll",
-      "reason": "CyberpunkVR Port declares ArchiveXL as a runtime framework dependency"
-    },
-    {
-      "path": "red4ext\\plugins\\TweakXL\\TweakXL.dll",
-      "reason": "CyberpunkVR Port declares TweakXL as a runtime framework dependency"
-    },
-    {
-      "path": "engine\\tools\\scc.exe",
-      "reason": "redscript is required to compile RED4ext and gameplay script extensions"
-    },
-    {
-      "path": "archive\\pc\\mod\\cyberpunkvrport.archive",
-      "reason": "MIT reference asset supplies disabled REDengine render-to-texture camera components"
-    },
-    {
-      "path": "r6\\scripts\\CyberpunkVRPort_NoAnims\\vrport_no_anims.reds",
-      "reason": "MIT comfort slice disables locomotion head bob, melee camera shake, recoil kick, and sprint weapon-lower animation that conflict with HMD/controller tracking"
-    },
-    {
-      "path": "bin\\x64\\plugins\\cyber_engine_tweaks\\mods\\CyberpunkVRPort_Stereo\\init.lua",
-      "reason": "Official CyberpunkVR Port 0.1.9 camera selector by dariulone"
-    },
-    {
-      "path": "bin\\x64\\plugins\\cyber_engine_tweaks\\mods\\CyberpunkVRPort_VRIK\\init.lua",
-      "reason": "Official upstream avatar and controller pose bridge"
-    },
-    {
-      "path": "red4ext\\plugins\\CyberpunkVR_Stereo\\CyberpunkVR_VisionCs.dxil",
-      "reason": "Required by the official 0.1.9 release"
-    },
-    {
-      "path": "r6\\scripts\\CyberpunkVRPort_Holster\\vrport_holster.reds",
-      "reason": "Required by the official 0.1.9 release"
-    },
-    {
-      "path": "red4ext\\plugins\\input_loader\\input_loader.dll",
-      "reason": "Required by CyberpunkVR Port 0.1.9 for game 2.5"
-    },
-    {
-      "path": "r6\\scripts\\CyberpunkVRPort_EngineStereo\\vrport_engine_stereo_menu.reds",
-      "reason": "Required by CyberpunkVR Port 0.1.9 for game 2.5"
+      "path": "cyberpunkvrport\\cyberpunkvrport.dll",
+      "reason": "Required by CyberpunkVR Port 0.3.3"
     }
   ],
   "conflicts": [
     {
       "path": "bin\\x64\\dxgi.dll",
-      "reason": "DXGI proxy VR/render hooks can duplicate or recurse with the RED4ext bridge"
+      "reason": "DXGI proxy hooks can conflict with the VR port."
     },
     {
       "path": "bin\\x64\\d3d12.dll",
-      "reason": "D3D12 proxy hooks can conflict with VRClient device and queue observation"
+      "reason": "D3D12 proxy hooks can conflict with the VR port."
     },
     {
       "path": "red4ext\\plugins\\VRClient.REDengine",
@@ -112,20 +64,23 @@
     },
     {
       "path": "red4ext\\plugins\\CyberpunkVR_Hands\\CyberpunkVR_Hands.dll",
-      "reason": "0.1.7 incorporates hands into Stereo; the old DLL would detour the same hooks twice"
+      "reason": "Remove the legacy VR hands plugin before using the standalone port."
+    },
+    {
+      "path": "red4ext\\plugins\\CyberpunkVR_Stereo\\CyberpunkVR_Stereo.dll",
+      "reason": "Disable the legacy VR stereo plugin before using the standalone port."
     }
   ],
   "conversion": {
     "stereo_method": "engine_second_view",
     "ownership": {
-      "runtime": "vrclient",
-      "stereo": "vrclient",
-      "camera": "vrclient",
-      "input": "vrclient",
-      "submission": "vrclient"
+      "runtime": "cyberpunkvrport",
+      "stereo": "cyberpunkvrport",
+      "camera": "cyberpunkvrport",
+      "input": "cyberpunkvrport",
+      "submission": "cyberpunkvrport"
     },
     "capabilities": {
-      "red4ext_bridge": "planned",
       "graphics_bridge": "planned",
       "stereo_views": "planned",
       "head_tracking": "planned",
@@ -144,19 +99,16 @@
   "verification": {
     "status": "preflight_ready",
     "evidence": [
-      "Official CyberpunkVR Port 0.1.9 supports Cyberpunk 2077 2.5; 2.31 is not supported by this package.",
-      "Official release archive and all 692 runtime files are hash-pinned. Framework archives use maintainer release digests.",
-      "Observed game build and executable hashes are diagnostic evidence. Compatibility uses the author-supported game version, while the native plugin performs its own build guard.",
-      "A startup test loaded the plugin and compiled all scripts after the More Occluders compatibility transform. A responding game window and engine stereo eye regions were observed.",
-      "No available headset system was reported by VirtualDesktopXR. Save loading, in-headset stereo, tracking, controls and performance remain unverified.",
-      "The known More Occluders Scripted v0.3 dependency receives a local compatibility transform that skips unsupported instanced-node fields. Ordinary mesh occlusion and original-file backups are retained."
+      "The author requires Cyberpunk 2077 PC 2.51 and OpenXR. Verify compatibility before changing the version policy.",
+      "Archive digest and 1278 runtime files pinned from the official 0.3.3 release. No additional frameworks or Nexus downloads required.",
+      "Headset validation pending."
     ]
   },
   "game_compatibility": {
     "supported_versions": [
-      "2.5"
+      "2.51"
     ],
-    "package_version": "0.1.9",
-    "source_url": "https://github.com/dariulone/cyberpunk-vr-port/blob/0.1.9/README.md#requirements"
+    "package_version": "0.3.3",
+    "source_url": "https://github.com/dariulone/cyberpunk-vr-port/blob/0.3.3/README.md#installation"
   }
 }

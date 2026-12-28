@@ -2,7 +2,7 @@
   "schema": "modpack-lock/1",
   "game_slug": "big-walk",
   "community": "big-walk",
-  "resolved_at_utc": "2026-09-23T16:51:03Z",
+  "resolved_at_utc": "2026-12-28T17:04:12Z",
   "packages": [
     {
       "namespace": "BepInEx",
@@ -15,10 +15,10 @@
     {
       "namespace": "CircuitLord",
       "name": "Big_Walk_VR",
-      "version": "1.0.18",
-      "download_url": "https://thunderstore.io/package/download/CircuitLord/Big_Walk_VR/1.0.18/",
-      "sha256": "ca4c63d986c9477bf67a1bc78eec6baec0c3b60677bc66fab97294c5567221b0",
-      "size_bytes": 20216503
+      "version": "1.2.8",
+      "download_url": "https://thunderstore.io/package/download/CircuitLord/Big_Walk_VR/1.2.8/",
+      "sha256": "ff1de1580e3daad82cbca489c9b947dce9ef8d2552cd381767b02e0ba4560a55",
+      "size_bytes": 20319582
     }
   ]
 }

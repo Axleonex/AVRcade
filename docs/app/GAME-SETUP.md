@@ -7,7 +7,7 @@ Flat-only entries do not advertise an installer for a missing VR conversion.
 
 The card calls the existing game installer. Unity routes keep their one-click
 installation; UEVR preparation downloads tools and its reviewed game profile in
-sequence. Cyberpunk retains its Nexus authorization and scoped ZIP detection.
+sequence. Cyberpunk 2.51 uses the self-contained 0.3.3 port. The launcher verifies the official archive and runtime files.
 Manual profile import captures the game and install root before the file picker
 opens, then reports validation/import results to that game's card.
 

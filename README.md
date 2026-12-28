@@ -8,6 +8,8 @@ Play PC games you already own in VR from one library.
 
 [Portable ZIP](https://github.com/Axleonex/AVRcade/releases/latest/download/AVRcade-win-x64.zip) · [Checksums](https://github.com/Axleonex/AVRcade/releases/latest/download/SHA256SUMS.txt) · [Release notes](https://github.com/Axleonex/AVRcade/releases/latest)
 
+**Check the release version.** The setup instructions below describe [AVRcade 0.5.9](docs/release/WINDOWS-V0.5.9.md). The 0.5.8 installer still targets Cyberpunk 2.5.
+
 1. Run `AVRcade-Setup.exe` and follow the installer.
 2. Open **AVRcade** from the Windows Start menu.
 
@@ -35,13 +37,13 @@ Choose **VR + mods** to play in VR with extra mods, **Mods, no VR** for modded m
 | --- | --- |
 | R.E.P.O. | RepoXR. Tested in a headset. |
 | Lethal Company | LCVR. Tested in a headset. |
-| PEAK | PeakVR. Tested in a headset. |
-| Content Warning | CWVR. Tested in a headset. |
-| Big Walk | Big Walk VR. Tested in a headset. |
-| Escape the Backrooms | UEVR with the game's profile and helper setup. [Quest test notes](docs/unreal/BACKROOMS-TESTED-2026-10-17.md) |
-| RV There Yet? | Experimental UEVR profile. |
+| PEAK | PeakVR 2.1.0. Package verified. Headset testing pending. |
+| Content Warning | CWVR. Package verified. Headset testing pending. |
+| Big Walk | Big Walk VR 1.2.8. Package verified. Headset testing pending. |
+| Escape the Backrooms | UEVR nightly 01143 with the game's profile and helper setup. [Earlier Quest test notes](docs/unreal/BACKROOMS-TESTED-2026-10-17.md) |
+| RV There Yet? | Experimental profile for UEVR nightly 01143. |
 | Titanfall 2 VR | Sign in to the EA app, start your OpenXR runtime, and choose **Launch in VR** in CircuitLord’s installer. The installer also detects EA app and Xbox copies. [Titanfall 2 setup](docs/release/WINDOWS-V0.5.8.md) |
-| Cyberpunk 2077 | VR requires Cyberpunk 2.5. Follow the in-app Nexus prompt for More Occluders Scripted v0.3. [Cyberpunk setup and compatibility](docs/release/WINDOWS-V0.5.4.md) |
+| Cyberpunk 2077 | Run Cyberpunk 2.51 once on your monitor, then install CyberpunkVR Port 0.3.3 in AVRcade. Start OpenXR before launching in VR. [Setup and compatibility](docs/release/WINDOWS-V0.5.9.md) |
 | YAPYAP | Prepare its VR package separately and start SteamVR, including when using Virtual Desktop. [YAPYAP package](mods/yapyap-vr/README.md) |
 | GTA: San Andreas | Choose **Locate installed game** and select your classic PC installation. AVRcade checks the executable before installing the VR bridge. |
 

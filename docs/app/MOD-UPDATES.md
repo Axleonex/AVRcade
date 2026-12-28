@@ -16,7 +16,7 @@ checks the configured upstream sources and then applies the adapter:
 | Adapter | Behavior |
 | --- | --- |
 | Thunderstore | Resolves the current main mod and its dependency graph from the official community index. Downloads once, records local archive hashes, stages the contents, then updates the managed game-folder conversion. Shipped lockfiles remain unchanged. |
-| Cyberpunk | Installs AVRcade's supported, hash-pinned official package when needed. Reports newer author releases separately. Preserves managed camera-selection state and existing HUD/turn preferences. Missing Nexus requirements use the existing authorization/download-detection flow. |
+| Cyberpunk | Installs AVRcade's supported, hash-pinned official package when needed. Reports newer author releases separately. Preserves managed camera-selection state and existing HUD/turn preferences. Port 0.3.3 runs on Cyberpunk 2.51 with OpenXR. The upgrade leaves legacy scripts in storage. |
 | UEVR | Ensures the supported tools/runtime and the selected game's reviewed profile are installed. Keeps an already-valid customized profile. Newer upstream tool releases are reported without replacing a version-specific integration with unreviewed binaries. |
 | Paired UUVR | Checks the installed UUVR/AVRcade bridge pair and upstream source changes. An independent UUVR build is not substituted for that pair. A newer compatible pair must be supplied through AVRcade's integration. |
 

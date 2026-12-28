@@ -15,6 +15,9 @@ public sealed class CyberpunkNexusRequirements
     public static string ReceiptPath(string gameRoot) =>
         Path.Combine(CyberpunkUpstreamSession.Store(gameRoot), "more-occluders.json");
 
+    public static bool Satisfied(string gameRoot) =>
+        CyberpunkUpstreamSession.ReadState(gameRoot)?.SelfContained == true || Installed(gameRoot);
+
     public static bool Installed(string gameRoot)
     {
         try
@@ -54,6 +57,8 @@ public sealed class CyberpunkNexusRequirements
     {
         if (CyberpunkUpstreamSession.ReadState(gameRoot) is null)
             return new(false, "Install CyberpunkVR Port through AVRcade first.");
+        if (CyberpunkUpstreamSession.ReadState(gameRoot)?.SelfContained == true)
+            return new(true, "This version includes all required VR components.");
         if (Installed(gameRoot)) return new(true, "Cyberpunk VR requirements are installed: More Occluders by sosuine.");
         var directories = (downloadFolders ?? DownloadFolders()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromMinutes(10));
@@ -148,6 +153,7 @@ public sealed class CyberpunkNexusRequirements
         if (scripts.Count is 0 or > 16) throw new InvalidDataException("The Scripted v0.3 REDscript files were not found.");
         using var session = new CyberpunkUpstreamSession(gameRoot, vr: false);
         var state = CyberpunkUpstreamSession.ReadState(gameRoot)!;
+        if (state.SelfContained) return new(false, "This CyberpunkVR Port version does not use More Occluders.");
         var originalState = File.ReadAllText(CyberpunkUpstreamSession.StatePath(gameRoot));
         var previous = state.PreviousFiles.ToList();
         var retired = new List<string>();

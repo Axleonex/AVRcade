@@ -19,16 +19,10 @@
     ],
     "cyberpunk-2077": [
       {
-        "project": "CyberpunkVR Port 0.1.9",
+        "project": "CyberpunkVR Port 0.3.3",
         "creator": "dariulone",
-        "url": "https://www.nexusmods.com/cyberpunk2077/mods/30093",
+        "url": "https://github.com/dariulone/cyberpunk-vr-port",
         "role": "VR conversion"
-      },
-      {
-        "project": "More Occluders (Scripted v0.3)",
-        "creator": "sosuine",
-        "url": "https://www.nexusmods.com/cyberpunk2077/mods/33136",
-        "role": "Required VR support"
       }
     ],
     "escape-the-backrooms": [

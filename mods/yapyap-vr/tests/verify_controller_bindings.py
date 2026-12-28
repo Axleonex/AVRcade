@@ -43,10 +43,14 @@ assert all(next(x for x in d['bindings'] if x['slot']=='right_secondary')['actio
 assert all(d.get('context') for d in devices.values())
 prepare=(mod/'prepare.ps1').read_text(encoding='utf-8-sig')
 for name in ['bindings_oculus_touch.json','bindings_knuckles.json','actions.json']:assert prepare.count(name)>=2,name
-view=(root/'client/VrClient.App/Views/MainWindow.axaml').read_text(encoding='utf-8-sig')
-assert view.count('<views:ControllerDiagram')==2 or (
- 'ItemsSource="{Binding ControllerDevices}"' in view and
- 'DiagramAssetUri, Converter={StaticResource ControllerDiagramConverter}' in view and
- 'LeftPrimary.Action' in view and 'RightSecondary.Action' in view
-)
-print('PASS: Quest/Index source-role parity; duck/grab guide; handgrip poses; pause safety; both app diagrams; deployment inputs.')
+# A single content template serves every device. Count the bindings, not static diagrams.
+from xml.etree import ElementTree as ET
+view=ET.parse(root/'client/VrClient.App/Views/MainWindow.axaml')
+tabs=[tab for tab in view.findall('.//{*}TabControl') if tab.get('ItemsSource')=='{Binding ControllerDevices}']
+assert len(tabs)==1, 'Expected the per-device controller tab control'
+tab=tabs[0]
+assert 'SelectedController' in tab.get('SelectedItem','')
+template=tab.find('./{*}TabControl.ContentTemplate/{*}DataTemplate')
+assert template is not None and any(v.endswith(':ControllerEditorViewModel') for v in template.attrib.values())
+assert len(template.findall('.//{*}ControllerDiagram'))==1
+print('PASS: Quest/Index source-role parity; duck/grab guide; handgrip poses; pause safety; shared controller tab template; deployment inputs.')

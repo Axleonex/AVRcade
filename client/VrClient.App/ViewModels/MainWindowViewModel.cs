@@ -784,7 +784,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     allowed ? null : view.ReadinessDetail,
                     view.ModInstalled, runtimeDetected,
                     _controller?.CyberpunkBackendInstallable == true,
-                    view.InstallDir is { } cyberpunkDir && CyberpunkNexusRequirements.Installed(cyberpunkDir)));
+                    view.InstallDir is { } cyberpunkDir && CyberpunkNexusRequirements.Satisfied(cyberpunkDir)));
             case GameEngine.LegacyD3D9:
                 return PlayModePlanner.GtaSanAndreas(new GtaPlayFacts(
                     installed,
@@ -871,13 +871,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         try
         {
             using var http = NewHttp();
+            if (game.IsCyberpunk) http.Timeout = TimeSpan.FromMinutes(15);
             var progress = new Progress<string>(text => { if (acceptProgress) ReportModUpdate(slug, root, text, true); });
             var result = await Task.Run(() => new GameModUpdater(_controller.RepoRoot, http)
                 .UpdateAsync(game.View, _controller, progress, _modUpdateCancellation.Token));
             acceptProgress = false;
             message = result.Message;
             failed = !result.Ok;
-            if (result.Ok && game.IsCyberpunk && !CyberpunkNexusRequirements.Installed(root))
+            if (result.Ok && game.IsCyberpunk && !CyberpunkNexusRequirements.Satisfied(root))
             {
                 var requirement = await InstallCyberpunkRequirementsCoreAsync(root);
                 failed = !requirement.Ok;
@@ -926,6 +927,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         try
         {
             using var http = NewHttp();
+            if (game.IsCyberpunk) http.Timeout = TimeSpan.FromMinutes(15);
             ActionOutcome outcome;
             if (game.View.Engine is GameEngine.Unreal)
             {
@@ -942,7 +944,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 ReportCyberpunkSetup(dir, "Downloading and installing CyberpunkVR Port...", true);
                 outcome = await controller.InstallCyberpunkVrAsync(dir, new HttpDownloader(http));
-                if (outcome.Ok)
+                if (outcome.Ok && !CyberpunkNexusRequirements.Satisfied(dir))
                 {
                     var requirements = await InstallCyberpunkRequirementsCoreAsync(dir);
                     outcome = new ActionOutcome(requirements.Ok, requirements.Message);

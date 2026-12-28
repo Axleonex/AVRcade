@@ -16,7 +16,8 @@ public sealed class CyberpunkUpstreamSession : IDisposable
     private bool _disposed;
 
     public sealed record InstallState(string Version, IReadOnlyList<string> Files,
-        IReadOnlyList<string> PreviousFiles, IReadOnlyList<string>? RequirementFiles = null);
+        IReadOnlyList<string> PreviousFiles, IReadOnlyList<string>? RequirementFiles = null,
+        bool SelfContained = false);
 
     public static string Store(string gameRoot) => Resolve(gameRoot, StoreDirectory);
     public static string PayloadPath(string gameRoot, string relative) =>

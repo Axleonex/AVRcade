@@ -304,6 +304,7 @@ try
             else
             {
                 using var backendHttp = NewHttpClient();
+                backendHttp.Timeout = TimeSpan.FromMinutes(15);
                 outcome = await controller.InstallCyberpunkVrAsync(gameDir, new CliHttpDownloader(backendHttp));
             }
             Console.WriteLine($"RESULT: {verb} ok={outcome.Ok.ToString().ToLowerInvariant()} game={gameDir} - {outcome.Message}");
@@ -356,7 +357,7 @@ try
                     (preflight.VersionCompatibility is null || preflight.VersionCompatibility.PackageVersion == repairPackage.Version) &&
                     CyberpunkUpstreamSession.ReadState(gameDir)?.Version == repairPackage.Version)
                 {
-                    using var repairHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+                    using var repairHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
                     repairHttp.DefaultRequestHeaders.UserAgent.ParseAdd("AVRcade-Cyberpunk-Repair/1.0");
                     if (await CyberpunkUpstreamInstaller.RepairAsync(gameDir, repairPackage, new CliHttpDownloader(repairHttp)))
                         Console.WriteLine("CYBERPUNK-REPAIR: Restored the verified managed VR package. Personal camera selection was kept.");
@@ -419,12 +420,12 @@ try
                     throw new InvalidOperationException("The Cyberpunk VR package and its compatibility metadata do not match. Update AVRcade before launching VR.");
             }
             if (launchMode is CyberpunkLaunchMode.Vr && CyberpunkUpstreamSession.ReadState(gameDir!) is not null &&
-                !CyberpunkNexusRequirements.Installed(gameDir!))
+                !CyberpunkNexusRequirements.Satisfied(gameDir!))
                 throw new InvalidOperationException("Finish Nexus download authorization in AVRcade's Cyberpunk setup for More Occluders Scripted v0.3 first.");
             using var upstreamSession = !dryRun && CyberpunkUpstreamSession.ReadState(gameDir!) is not null
                 ? new CyberpunkUpstreamSession(gameDir!, launchMode is CyberpunkLaunchMode.Vr)
                 : null;
-            if (upstreamSession is not null)
+            if (upstreamSession is not null && CyberpunkUpstreamSession.ReadState(gameDir!)?.SelfContained != true)
             {
                 session.PrepareManagedLauncher(gameDir!, launchMode, dryRun);
                 if (launchMode is CyberpunkLaunchMode.Vr && File.Exists(backendPackagePath))

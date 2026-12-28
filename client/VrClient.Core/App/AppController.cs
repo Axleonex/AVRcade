@@ -504,12 +504,12 @@ public sealed partial class AppController
                     ? CyberpunkInstallConflicts(preflight, managedPackage, installDir) : preflight.Conflicts;
                 var needsManagedInstall = installDir is not null && managedPackage?.Package.UpstreamRelease is not null &&
                     (CyberpunkUpstreamSession.ReadState(installDir)?.Version != managedPackage.Package.Version ||
-                     managedPackage.Plan(installDir).ToDownload.Count > 0);
+                     (managedPackage.Package.Frameworks.Count > 0 && managedPackage.Plan(installDir).ToDownload.Count > 0));
                 var installed = installDir is not null &&
                     preflight.MissingDependencies.Count == 0 && !needsManagedInstall;
                 var blocked = conflicts.Count > 0 || preflight.IdentityMismatch || compatibilityMetadataMismatch;
                 var requirementsMissing = installed && managedPackage?.Package.UpstreamRelease is not null &&
-                    !CyberpunkNexusRequirements.Installed(installDir!);
+                    !CyberpunkNexusRequirements.Satisfied(installDir!);
                 var readiness = installDir is null ? GameReadiness.NeedsGame
                     : blocked ? GameReadiness.Blocked
                     : !installed ? GameReadiness.NeedsVrMod
@@ -1125,7 +1125,7 @@ public sealed partial class AppController
         return missing.Count == 0
             ? new ActionOutcome(true, outcome.Message)
             : new ActionOutcome(false,
-                $"{outcome.Message} Still missing, likely from an incomplete framework you already had: {string.Join(", ", missing)}.");
+                $"{outcome.Message} Required VR files still missing: {string.Join(", ", missing)}.");
     }
 
     /// What InstallCyberpunkVrAsync would do, without downloading or writing anything.
@@ -1137,25 +1137,45 @@ public sealed partial class AppController
         var plan = backend.Plan(gameDir);
         var missingPayload = backend.MissingPayloadFiles();
         var conflicts = CyberpunkInstallConflicts(preflight, backend, gameDir);
+        var downloads = plan.ToDownload.Select(f => $"{f.Name} {f.Version}");
+        if (backend.Package.UpstreamRelease is not null)
+            downloads = downloads.Append($"CyberpunkVR Port {backend.Package.Version}");
         var ok = preflight.ActualSha256 is not null && !preflight.IdentityMismatch &&
                  conflicts.Count == 0 && missingPayload.Count == 0;
         return new ActionOutcome(ok,
             $"build_match={!preflight.IdentityMismatch && preflight.ActualSha256 is not null} " +
             $"conflicts={conflicts.Count} payload_missing={missingPayload.Count} " +
-            $"download=[{string.Join(", ", plan.ToDownload.Select(f => $"{f.Name} {f.Version}"))}] " +
+            $"download=[{string.Join(", ", downloads)}] " +
             $"keep=[{string.Join(", ", plan.AlreadyPresent.Select(f => f.Name))}] " +
             $"copy={plan.BackendFilesToCopy} replace={plan.BackendFilesToReplace}");
     }
 
     private static IReadOnlyList<string> CyberpunkInstallConflicts(
-        CyberpunkNativePreflightResult preflight, CyberpunkBackendInstaller backend, string gameRoot) =>
-        preflight.Conflicts.Where(relative =>
+        CyberpunkNativePreflightResult preflight, CyberpunkBackendInstaller backend, string gameRoot)
+    {
+        var conflicts = preflight.Conflicts.Where(relative =>
         {
             var current = CyberpunkUpstreamSession.Resolve(gameRoot, relative);
             return backend.Package.UpstreamRelease is not { } release || !File.Exists(current) ||
                 !release.LegacyFiles.Any(f => f.Path.Equals(relative, StringComparison.OrdinalIgnoreCase) &&
                     f.Sha256.Equals(Hashing.Sha256OfFile(current), StringComparison.OrdinalIgnoreCase));
-        }).ToArray();
+        }).ToList();
+        // Detect foreign loaders before downloading the full archive. Existing
+        // managed sessions can still have files deployed until journal recovery.
+        if (backend.Package.UpstreamRelease is { SelfContained: true } &&
+            CyberpunkUpstreamSession.ReadState(gameRoot) is null)
+        {
+            foreach (var file in backend.Package.Files.Where(f =>
+                f.Path.Replace('\\', '/').StartsWith("bin/x64/", StringComparison.OrdinalIgnoreCase)))
+            {
+                var path = CyberpunkUpstreamSession.Resolve(gameRoot, file.Path);
+                if (Directory.Exists(path) || (File.Exists(path) &&
+                    !file.Sha256.Equals(Hashing.Sha256OfFile(path), StringComparison.OrdinalIgnoreCase)))
+                    conflicts.Add(file.Path);
+            }
+        }
+        return conflicts;
+    }
 
     public ActionOutcome UninstallCyberpunkVr(string gameDir, bool removeFrameworks = false)
     {

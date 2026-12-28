@@ -3,10 +3,10 @@ AVRcade - before you install
 AVRcade is a launcher for playing flat PC games in VR. For each supported game
 it offers four ways to play: VR only, VR + mods, Mods without VR, and Vanilla.
 
-New in v0.5.8:
-* Titanfall 2 VR has its own game page. Open CircuitLord's installer to set up
-  the TF2VR profile, manage add-ons and choose Launch in VR.
-* Vanilla uses Steam. VR requires the EA app and an active OpenXR runtime.
+New in v0.5.9:
+* Cyberpunk 2077 2.51 uses the self-contained CyberpunkVR Port 0.3.3.
+* PEAK and Big Walk use PeakVR 2.1.0 and Big Walk VR 1.2.8.
+* The two Unreal profiles use UEVR nightly 01143.
 
 Supported games in this release:
 * R.E.P.O., Lethal Company, PEAK, Content Warning and Big Walk, through
@@ -16,16 +16,17 @@ Supported games in this release:
   (experimental).
 * YAPYAP, for an existing compatible UUVR and AVRcade bridge installation.
   Its VR components require separate setup; they are not bundled here.
+* Titanfall 2 VR, through CircuitLord's campaign installer. Sign in to the
+  EA app and start OpenXR before launching in VR.
 * Grand Theft Auto: San Andreas (classic), through AVRcade's own VR bridge
   (experimental).
-* Cyberpunk 2077: choose Install VR on the game page. AVRcade downloads and
-  places its supported CyberpunkVR Port package. If More Occluders is missing,
-  authorize its Nexus download; AVRcade detects and installs the supported ZIP.
-  Nexus requires an account for that download. Manual ZIP import is available.
-  (Experimental; Cyberpunk 2.5 with VR port 0.1.9. Headset testing pending.)
+* Cyberpunk 2077 requires game 2.51 and OpenXR. Back up saves and settings.
+  Run the base game once and quit before choosing Install VR in AVRcade.
+  The new port is experimental and awaits headset validation.
 
 You provide:
-* The game, owned and installed through Steam.
+* An installed game you own. Most titles use Steam. Titanfall 2 also works
+  with the EA app or Xbox installation path. GTA requires the classic PC game.
 * A PC VR headset connection through SteamVR or Virtual Desktop.
 * Optionally a mod manager (r2modman, Thunderstore Mod Manager, Vortex, or the
   one you already use) for the two modded modes.
@@ -35,7 +36,7 @@ Streaming is available on every game page. Choose a game-window capture or
 SteamVR's Display VR View in OBS, then check the picture and audio before
 recording or going live. The OBS password stays in memory for the session.
 
-AVRcade bundles its own .NET runtime; nothing else needs installing. The
+AVRcade bundles its own .NET runtime. The
 installer is per-user and does not ask for administrator access.
 
 Safety: VR conversions are mods. Use modded modes only in private sessions
